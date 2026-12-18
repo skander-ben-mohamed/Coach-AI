@@ -1,5 +1,7 @@
 # ⚽ Coach AI: Agentic RAG for the Tunisian Ligue Professionnelle 1
 
+![Coach AI](docs-images/coach-ai-portfolio.png)
+
 Final project for Spring Boot, Spring AI and Agentic RAG (Polytechnique Sousse, 5th year Data Science).
 
 The assistant answers questions about the **real Tunisian Ligue Professionnelle 1, season 2026-2027** (16 clubs). For each question it decides on its own to:
