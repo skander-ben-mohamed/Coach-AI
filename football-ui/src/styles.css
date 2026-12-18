@@ -1,0 +1,12 @@
+/* Global styles (needed for the HTML injected with [innerHTML] from the Markdown answers) */
+body { background-color: #eef3ef; }
+
+.msg { max-width: 85%; }
+.msg > :last-child { margin-bottom: 0; }
+.msg h1, .msg h2, .msg h3 { font-size: 1rem; font-weight: bold; }
+.msg table { font-size: 0.85rem; margin: 0.4rem 0; border-collapse: collapse; }
+.msg th, .msg td { border: 1px solid #c8d3cb; padding: 2px 8px; }
+.msg th { background: #dfe9e2; }
+
+.pitch-header { background: linear-gradient(90deg, #14532d, #1f7a3f); }
+.table-sm input.form-control-sm { min-width: 52px; }

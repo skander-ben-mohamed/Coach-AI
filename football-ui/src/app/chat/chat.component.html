@@ -1,0 +1,38 @@
+<div class="card shadow-sm d-flex flex-column" style="height: calc(100vh - 190px); min-height: 420px">
+
+  <div class="card-header d-flex justify-content-between align-items-center bg-white">
+    <span class="fw-semibold">Assistant · agent sur le port 8080</span>
+    <button class="btn btn-sm btn-outline-secondary" [disabled]="busy()" (click)="newConversation()">↺ Nouvelle conversation</button>
+  </div>
+
+  <!-- Messages: one bubble per message -->
+  <div #box class="card-body d-flex flex-column gap-2 overflow-auto" style="min-height: 0">
+    @for (m of messages(); track $index) {
+      @if (m.role === 'user') {
+        <div class="msg align-self-end text-white rounded-3 px-3 py-2" style="background:#1f7a3f">{{ m.text }}</div>
+      } @else if (m.waiting) {
+        <div class="msg align-self-start bg-body-secondary rounded-3 px-3 py-2">
+          <span class="spinner-border spinner-border-sm text-success"></span>
+          Coach AI réfléchit… {{ seconds() }} s
+        </div>
+      } @else if (m.html) {
+        <!-- Angular sanitizes [innerHTML] itself (no script can run) -->
+        <div class="msg align-self-start bg-body-secondary rounded-3 px-3 py-2" [innerHTML]="m.html"></div>
+      } @else {
+        <div class="msg align-self-start bg-body-secondary rounded-3 px-3 py-2">{{ m.text }}</div>
+      }
+    }
+  </div>
+
+  <div class="card-footer bg-white">
+    <div class="d-flex flex-wrap gap-2 mb-2">
+      @for (s of samples; track s.label) {
+        <button [class]="'btn btn-sm rounded-pill ' + s.style" [disabled]="busy()" (click)="ask(s.question)">{{ s.label }}</button>
+      }
+    </div>
+    <form class="input-group" (submit)="$event.preventDefault(); ask(q.value); q.value = ''">
+      <input #q class="form-control" placeholder="Votre question sur la Ligue Professionnelle 1…" autocomplete="off" [disabled]="busy()">
+      <button class="btn btn-success" [disabled]="busy()">Envoyer</button>
+    </form>
+  </div>
+</div>

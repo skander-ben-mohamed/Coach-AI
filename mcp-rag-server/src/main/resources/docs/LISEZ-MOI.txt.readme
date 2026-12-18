@@ -1,0 +1,15 @@
+Put the official documents here (PDF), then delete vectorstore.json and restart the RAG server:
+
+1. Règlements Généraux FTF (édition Juillet 2025) - includes Règlements Sportifs and Réglementation du Football Professionnel
+   https://www.ftf.org.tn/fr/wp-content/uploads/2025/08/REGLEMENTS-GENERAUX-Juillet2025-1.pdf
+   -> save as: FTF_Reglements_Generaux_Juillet2025.pdf
+
+2. Code Disciplinaire FTF (édition Juillet 2025)
+   https://www.ftf.org.tn/fr/wp-content/uploads/2025/08/Code-Disciplinaire-Juillet2025.pdf
+   -> save as: FTF_Code_Disciplinaire_Juillet2025.pdf
+
+3. (optional) IFAB Lois du Jeu 2025/26 (French)
+   https://downloads.theifab.com/downloads/lois-du-jeu-2025-26?l=fr
+   -> save as: IFAB_Lois_du_Jeu_2025-26.pdf
+
+Every .pdf / .txt / .md file in this folder is indexed automatically.

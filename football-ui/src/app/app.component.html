@@ -1,0 +1,26 @@
+<div class="container py-3" style="max-width: 1000px">
+
+  <div class="pitch-header text-white rounded-3 px-4 py-3 mb-3 shadow-sm d-flex align-items-center gap-3">
+    <span class="fs-2">⚽</span>
+    <div>
+      <div class="fs-4 fw-bold">Coach AI · Ligue Professionnelle 1 🇹🇳</div>
+      <div class="small opacity-75">Agentic RAG · Spring Boot · Spring AI · MCP</div>
+    </div>
+  </div>
+
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="tab() === 'chat'" (click)="tab.set('chat')">💬 Chat IA</button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="tab() === 'management'" (click)="tab.set('management')">🛠️ Gestion</button>
+    </li>
+  </ul>
+
+  <!-- [hidden] instead of @if: the chat keeps its messages when we switch tabs -->
+  <app-chat [hidden]="tab() !== 'chat'"></app-chat>
+  @if (tab() === 'management') {
+    <!-- re-created each time: the tables are reloaded from MySQL -->
+    <app-management></app-management>
+  }
+</div>

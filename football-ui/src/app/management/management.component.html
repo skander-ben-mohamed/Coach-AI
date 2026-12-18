@@ -1,0 +1,161 @@
+<div class="card shadow-sm">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <div class="btn-group btn-group-sm">
+      <button class="btn" [class.btn-success]="view() === 'players'" [class.btn-outline-success]="view() !== 'players'" (click)="view.set('players')">Joueurs ({{ players().length }})</button>
+      <button class="btn" [class.btn-success]="view() === 'teams'" [class.btn-outline-success]="view() !== 'teams'" (click)="view.set('teams')">Clubs ({{ teams().length }})</button>
+      <button class="btn" [class.btn-success]="view() === 'matches'" [class.btn-outline-success]="view() !== 'matches'" (click)="view.set('matches')">Matchs & classement</button>
+    </div>
+    <span class="small text-muted">API REST · port 9090</span>
+  </div>
+
+  <div class="card-body">
+    @if (error()) {
+      <div class="alert alert-danger py-2">{{ error() }}</div>
+    }
+
+    <!-- ===================== PLAYERS ===================== -->
+    @if (view() === 'players') {
+      <form class="row g-2 align-items-end mb-3" (submit)="$event.preventDefault(); addPlayer()">
+        <div class="col-md-3"><label class="form-label small mb-0">Nom</label>
+          <input class="form-control form-control-sm" name="fullName" [(ngModel)]="newPlayer.fullName" required></div>
+        <div class="col-md-1"><label class="form-label small mb-0">Poste</label>
+          <select class="form-select form-select-sm" name="position" [(ngModel)]="newPlayer.position">
+            <option>GK</option><option>DEF</option><option>MID</option><option>FWD</option>
+          </select></div>
+        <div class="col-md-1"><label class="form-label small mb-0">N°</label>
+          <input type="number" class="form-control form-control-sm" name="shirt" [(ngModel)]="newPlayer.shirtNumber"></div>
+        <div class="col-md-2"><label class="form-label small mb-0">Nationalité</label>
+          <input class="form-control form-control-sm" name="nat" [(ngModel)]="newPlayer.nationality"></div>
+        <div class="col-md-1"><label class="form-label small mb-0">Âge</label>
+          <input type="number" class="form-control form-control-sm" name="age" [(ngModel)]="newPlayer.age"></div>
+        <div class="col-md-2"><label class="form-label small mb-0">Club</label>
+          <select class="form-select form-select-sm" name="team" [(ngModel)]="newPlayer.team" [compareWith]="sameTeam">
+            <option [ngValue]="null">— libre —</option>
+            @for (t of teams(); track t.id) { <option [ngValue]="t">{{ t.name }}</option> }
+          </select></div>
+        <div class="col-md-2"><button class="btn btn-sm btn-success w-100">+ Ajouter</button></div>
+      </form>
+
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle small">
+          <thead class="table-light">
+            <tr><th>Joueur</th><th>Club</th><th>Poste</th><th>Âge</th><th>Buts</th><th>Passes</th>
+              <th>🟨</th><th>🟥</th><th>Valeur (DT)</th><th>Contrat</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (p of players(); track p.id) {
+              @if (editingId === p.id) {
+                <tr class="table-warning">
+                  <td><input class="form-control form-control-sm" [(ngModel)]="p.fullName" [name]="'n' + p.id"></td>
+                  <td><select class="form-select form-select-sm" [(ngModel)]="p.team" [compareWith]="sameTeam" [name]="'t' + p.id">
+                    <option [ngValue]="null">— libre —</option>
+                    @for (t of teams(); track t.id) { <option [ngValue]="t">{{ t.name }}</option> }
+                  </select></td>
+                  <td>{{ p.position }}</td>
+                  <td>{{ p.age }}</td>
+                  <td><input type="number" class="form-control form-control-sm" [(ngModel)]="p.goals" [name]="'g' + p.id"></td>
+                  <td><input type="number" class="form-control form-control-sm" [(ngModel)]="p.assists" [name]="'a' + p.id"></td>
+                  <td><input type="number" class="form-control form-control-sm" [(ngModel)]="p.yellowCards" [name]="'y' + p.id"></td>
+                  <td><input type="number" class="form-control form-control-sm" [(ngModel)]="p.redCards" [name]="'r' + p.id"></td>
+                  <td><input type="number" class="form-control form-control-sm" [(ngModel)]="p.marketValue" [name]="'v' + p.id"></td>
+                  <td><input type="number" class="form-control form-control-sm" [(ngModel)]="p.contractEndYear" [name]="'c' + p.id"></td>
+                  <td class="text-nowrap">
+                    <button class="btn btn-sm btn-success" (click)="savePlayer(p)">✓</button>
+                    <button class="btn btn-sm btn-outline-secondary ms-1" (click)="editingId = null; loadAll()">✕</button>
+                  </td>
+                </tr>
+              } @else {
+                <tr>
+                  <td class="fw-semibold">{{ p.fullName }} <span class="text-muted">{{ p.shirtNumber ? '#' + p.shirtNumber : '' }}</span></td>
+                  <td>{{ p.team?.name ?? '— libre —' }}</td>
+                  <td>{{ p.position }}</td>
+                  <td>{{ p.age }}</td>
+                  <td>{{ p.goals }}</td>
+                  <td>{{ p.assists }}</td>
+                  <td>{{ p.yellowCards }}</td>
+                  <td>{{ p.redCards }}</td>
+                  <td>{{ p.marketValue }}</td>
+                  <td>{{ p.contractEndYear }}</td>
+                  <td class="text-nowrap">
+                    <button class="btn btn-sm btn-outline-primary" (click)="editingId = p.id ?? null">✎</button>
+                    <button class="btn btn-sm btn-outline-danger ms-1" (click)="deletePlayer(p)">🗑</button>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <!-- ===================== TEAMS ===================== -->
+    @if (view() === 'teams') {
+      <form class="row g-2 align-items-end mb-3" (submit)="$event.preventDefault(); addTeam()">
+        <div class="col-md-3"><label class="form-label small mb-0">Nom du club</label>
+          <input class="form-control form-control-sm" name="tname" [(ngModel)]="newTeam.name" required></div>
+        <div class="col-md-2"><label class="form-label small mb-0">Ville</label>
+          <input class="form-control form-control-sm" name="tcity" [(ngModel)]="newTeam.city"></div>
+        <div class="col-md-3"><label class="form-label small mb-0">Stade</label>
+          <input class="form-control form-control-sm" name="tstadium" [(ngModel)]="newTeam.stadium"></div>
+        <div class="col-md-2"><label class="form-label small mb-0">Entraîneur</label>
+          <input class="form-control form-control-sm" name="tcoach" [(ngModel)]="newTeam.coach"></div>
+        <div class="col-md-2"><button class="btn btn-sm btn-success w-100">+ Ajouter</button></div>
+      </form>
+
+      <table class="table table-sm table-hover align-middle small">
+        <thead class="table-light"><tr><th>Club</th><th>Ville</th><th>Stade</th><th>Entraîneur</th><th>Fondé</th><th></th></tr></thead>
+        <tbody>
+          @for (t of teams(); track t.id) {
+            <tr>
+              <td class="fw-semibold">{{ t.name }}</td><td>{{ t.city }}</td><td>{{ t.stadium }}</td>
+              <td>{{ t.coach }}</td><td>{{ t.foundedYear }}</td>
+              <td><button class="btn btn-sm btn-outline-danger" (click)="deleteTeam(t)">🗑</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+    <!-- ===================== MATCHES + STANDINGS ===================== -->
+    @if (view() === 'matches') {
+      <div class="row g-3">
+        <div class="col-lg-7">
+          <h6 class="fw-bold">Calendrier et résultats</h6>
+          <p class="small text-muted mb-2">Saisissez un score puis ✓ : le match passe en « PLAYED » et le classement est recalculé.</p>
+          <table class="table table-sm align-middle small">
+            <thead class="table-light"><tr><th>J.</th><th>Date</th><th>Domicile</th><th colspan="2" class="text-center">Score</th><th>Extérieur</th><th></th></tr></thead>
+            <tbody>
+              @for (m of matches(); track m.id) {
+                <tr [class.text-muted]="m.status !== 'PLAYED'" [class.table-warning]="m.status === 'POSTPONED'">
+                  <td>{{ m.matchday }}</td>
+                  <td class="text-nowrap">{{ m.matchDate }}@if (m.status === 'POSTPONED') { <span class="badge text-bg-warning">reporté</span> }</td>
+                  <td>{{ m.homeTeam.name }}</td>
+                  <td style="width:58px"><input type="number" min="0" class="form-control form-control-sm" [(ngModel)]="m.homeScore" [name]="'h' + m.id"></td>
+                  <td style="width:58px"><input type="number" min="0" class="form-control form-control-sm" [(ngModel)]="m.awayScore" [name]="'w' + m.id"></td>
+                  <td>{{ m.awayTeam.name }}</td>
+                  <td><button class="btn btn-sm btn-outline-success" (click)="saveScore(m)">✓</button></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="col-lg-5">
+          <h6 class="fw-bold">Classement (calculé par le serveur 9090)</h6>
+          <table class="table table-sm table-striped small">
+            <thead class="table-light"><tr><th>#</th><th>Club</th><th>J</th><th>G</th><th>N</th><th>P</th><th>Diff</th><th>Pts</th></tr></thead>
+            <tbody>
+              @for (s of standings(); track s.team) {
+                <tr>
+                  <td>{{ s.rank }}</td><td class="fw-semibold">{{ s.team }}</td><td>{{ s.played }}</td>
+                  <td>{{ s.won }}</td><td>{{ s.drawn }}</td><td>{{ s.lost }}</td>
+                  <td>{{ s.goalDifference }}</td><td class="fw-bold">{{ s.points }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  </div>
+</div>
